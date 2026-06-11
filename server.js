@@ -122,7 +122,7 @@ function readBody(req) {
 
 function serveStatic(req, res, pathname) {
   let filePath = pathname === '/' ? path.join(rootDir, 'index.html') : path.join(rootDir, pathname);
-  if (!filePath.startsWith(rootDir)) {
+  if (!path.normalize(filePath).startsWith(rootDir)) {
     sendJson(res, 403, { error: 'Accès refusé' });
     return;
   }
@@ -161,13 +161,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (pathname === '/ping') {
+  if (pathname === '/ping' && req.method === 'GET') {
     res.writeHead(200, {
-      'Content-Type': 'text/plain',
-      'Cache-Control': 'no-cache'
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
     });
     res.end('alive');
     return;
+  }
+
+  if (pathname.startsWith('/api/')) {
+    // laisse les API gérer normalement
   }
 
   if (pathname === '/api/rooms' && req.method === 'POST') {
