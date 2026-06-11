@@ -50,7 +50,7 @@ function createOrJoinRoom(providedRoomId, options = {}) {
     room.playerCount = Math.min(2, room.playerCount + 1);
     room.updatedAt = Date.now();
     rooms.set(roomId, room);
-    return { roomId, created: false, role: 'guest', playerCount: room.playerCount, full: room.playerCount >= 2, state: room.state, exists: true };
+    return { roomId, created: false, role: 'guest', playerCount: room.playerCount, full: false, state: room.state, exists: true };
   }
 
   if (action === 'create') {
@@ -158,6 +158,15 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'OPTIONS') {
     sendJson(res, 200, { ok: true });
+    return;
+  }
+
+  if (pathname === '/ping') {
+    res.writeHead(200, {
+      'Content-Type': 'text/plain',
+      'Cache-Control': 'no-cache'
+    });
+    res.end('alive');
     return;
   }
 

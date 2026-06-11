@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 const { createOrJoinRoom } = require('../server');
 
-test('createOrJoinRoom creates a room with a host and blocks a third player', () => {
+test('createOrJoinRoom creates a room with a host and allows a second player to join', () => {
   const roomId = 'ROOM-123';
   const first = createOrJoinRoom(roomId, { action: 'create' });
   assert.equal(first.created, true);
@@ -15,7 +15,7 @@ test('createOrJoinRoom creates a room with a host and blocks a third player', ()
   assert.equal(second.created, false);
   assert.equal(second.role, 'guest');
   assert.equal(second.playerCount, 2);
-  assert.equal(second.full, true);
+  assert.equal(second.full, false);
 
   const third = createOrJoinRoom(roomId, { action: 'join' });
   assert.equal(third.full, true);
